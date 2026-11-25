@@ -1,0 +1,142 @@
+MACHINE RESTORE: jwt-pizza-service
+Captured 2026-11-24 (America/Denver).
+
+Git baseline: 2632843265fc05dffd7cf5dbb134e64cbd390411 (main).
+Clone your existing origin, then check out this commit to reproduce this snapshot.
+The origin URL and local Git settings are saved in the private backup.
+
+Install Node.js 24.21.0 with npm 11.19.0 to match the observed machine.
+Verify with: node --version; npm --version
+Observed tools: Git 2.46.0.windows.1; Windows x64 build 26200; VS Code 1.146.0
+(editor optional). On other operating systems use the corresponding Node build.
+No global npm package is required by the package scripts. Global package inventory
+failed because the configured global npm directory does not exist; pm2/nodemon
+versions could not be recovered.
+
+Run commands from this project directory. Use npm ci with dev dependencies enabled
+(do not set NODE_ENV=production for development/build/tests). package-lock.json
+contains the exact transitive versions, integrity hashes, and platform variants.
+Keep it together with package.json. Do not replace npm ci with npm install when
+reproducing this snapshot. node_modules is regenerated per OS/CPU, not copied.
+Dependencies must remain available from their recorded registries. This is a
+configuration snapshot, not an offline package archive or a fresh-machine test.
+
+restore-dependencies.json records exact direct versions, installed version checks,
+runtime requirements, and the lockfile SHA-256. Check the lockfile before restoring:
+  Get-FileHash package-lock.json -Algorithm SHA256
+On Unix: sha256sum package-lock.json
+For a later revision, use that revision's lockfile and refresh this inventory.
+
+NPM CONFIGURATION
+Observed registry: https://registry.npmjs.org/; no user .npmrc was found.
+legacy-peer-deps=false, strict-peer-deps=false, install-links=false,
+ignore-scripts=false, engine-strict=false, package-lock=true; omit/include empty.
+For an explicit equivalent install, with dev dependencies enabled:
+  npm ci --install-links=false --legacy-peer-deps=false --strict-peer-deps=false --ignore-scripts=false --engine-strict=false --include=dev --include=optional --include=peer
+The no-lock containerExample exception is explained below.
+
+EXACT DIRECT DEPENDENCIES
+  bcrypt: 6.0.0 (requested ^6.0.0)
+  express: 4.22.2 (requested ^4.19.2)
+  jsonwebtoken: 9.0.2 (requested ^9.0.2)
+  mysql2: 3.24.4 (requested ^3.9.7)
+  @eslint/js: 10.0.1 (requested ^10.0.1)
+  eslint: 10.11.0 (requested ^10.11.0)
+  globals: 17.12.0 (requested ^17.12.0)
+  jest: 30.5.2 (requested ^30.5.2)
+  supertest: 7.3.0 (requested ^7.3.0)
+
+LOCAL APPLICATION
+1. npm ci
+2. Install MySQL Server and client 8.0.46 (observed local client version; server
+   version was not queried). CI specifically uses mysql:8.0.29 instead.
+3. Copy the privately backed-up jwt-pizza-service/src/config.js into src/config.js.
+   Its exact values are intentionally absent from this committable document.
+4. Ensure the database host in that file is reachable and credentials work.
+   For a new local DB, change only the private file to your local credentials.
+   The DB code uses MySQL's default 3306; adding a config port alone has no effect
+   because _getConnection does not pass a port to mysql2.
+5. npm start
+6. Verify: curl.exe http://localhost:3000/ and http://localhost:3000/api/docs
+   On Unix use curl. Alternate port: node src/index.js 3001
+
+REQUIRED PRIVATE CONFIG SCHEMA (CommonJS, not .env)
+module.exports = {
+  jwtSecret: '<restore private JWT secret>',
+  db: {
+    connection: {
+      host: '<database hostname>', user: '<database user>',
+      password: '<database password>', database: '<database name>',
+      connectTimeout: 60000
+    },
+    listPerPage: 10
+  },
+  factory: {
+    url: 'https://pizza-factory.cs329.click', apiKey: '<factory API key>'
+  }
+};
+The actual saved config, including non-default settings, is in the private backup.
+The app requires src/config.js directly; environment variables do not replace it.
+Keep src/version.json, jest.config.json, eslint.config.mjs, and database/dbModel.js.
+The ignored .vscode/launch.json is also backed up; it launches src/index.js with
+Node --watch and skips Node internals. Native bcrypt may need compiler tools if
+no binary exists for the destination OS/CPU; no compiler version was inventoried.
+
+DATABASE / INITIAL DATA
+On initialization the app creates the configured database and missing tables;
+the configured user must be able to create the database/tables and read/write data.
+A newly created database triggers the default admin a@jwt.com / admin; this happens
+only when the database did not already exist. Change this password for real use.
+For an additional admin: node src/init.js "Admin Name" "admin@example.com" "<password>"
+generatePizzaData.sh needs Bash/curl/jq, but its current login email contains pasted
+Playwright code and broken quoting. Correct it before using it; it was not run.
+Schema/config does not preserve users, menu, franchises, orders, or sessions.
+No SQL dump or remote database access was performed. Export the existing database
+separately if those records are needed; keep that dump outside Git.
+
+VALIDATION
+npm run lint
+npm test
+Tests use a real MySQL connection via src/config.js, write test records, and may
+exercise the factory API. Point config at a disposable test DB first. Jest collects
+coverage with an 80% line threshold and excludes dist. Tests were not run during
+this documentation task to avoid touching the configured database/factory.
+
+CONTAINER
+Observed Docker client: 29.9.2, build a82e528; Docker daemon was unavailable.
+Dockerfile defaults to node:24-alpine (floating, digest not recovered).
+It expects the CI distribution layout, with index.js at the context root, NOT the
+repository layout. To prepare a local context in PowerShell after restoring config:
+  New-Item -ItemType Directory -Force dist
+  Copy-Item Dockerfile dist/
+  Copy-Item -Recurse src/* dist/
+  Copy-Item *.json dist/
+  docker build -t jwt-pizza-service:restore dist
+  docker run --rm -p 3000:80 jwt-pizza-service:restore
+The copy includes private config.js, so this context/image contains credentials.
+For a DB on the Docker Desktop host, configure host.docker.internal in the private
+container config instead of 127.0.0.1 before building. Container CMD uses port 80.
+CI builds linux/arm64. The exact base image digest cannot be reconstructed from
+the floating tag, and no container image was built during this snapshot.
+
+CI / AWS
+Workflow: .github/workflows/ci.yml; Node 24.x; MySQL mysql:8.0.29; region us-east-1;
+ECR repository jwt-pizza-service; ECS cluster jwt-pizza-service.
+Current deployment command targets ECS service jwt-pizza-service-service-wl7ioe44.
+Restore Actions secrets JWT_SECRET, FACTORY_API_KEY, DB_USERNAME, DB_PASSWORD,
+DB_HOSTNAME, NET_ID, AWS_ACCOUNT, CI_IAM_ROLE. Private notes distinguish recovered
+local values from unavailable repository secrets. AWS auth uses GitHub OIDC with
+audience sts.amazonaws.com; restore trust/permissions for the target repository.
+CloudFormation file cloudFormation/jwt-pizza-service.json contains the saved VPC,
+subnets, security groups, ACM certificate ARN, HTTPS listener 443, target port 80,
+health path /, Fargate public IP configuration, desired count 1, and 300-second
+deregistration delay. Exact parameter defaults are in restore-dependencies.json.
+It references an EXISTING task definition jwt-pizza-service and does not create
+the DB, task definition, ECR repository, OIDC IAM role, DNS, or ACM certificate.
+Export/recreate those separately. Its ServiceName default yields jwt-pizza-service,
+which differs from the workflow's deployment service name; confirm the real target.
+AWS CLI is optional for local development and was not found on PATH.
+Legacy deployService.sh uses Bash/ssh/scp and an existing remote PM2 process named
+jwt-pizza-service. It runs npm install, so adjust that step to npm ci to preserve
+locked dependencies. Remote PM2 version, SSH key, hostname, and proxy config were
+not recovered. No cloud deployment or infrastructure query was performed.

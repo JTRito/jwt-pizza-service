@@ -1,0 +1,98 @@
+{
+  "capturedDate": "2026-11-24",
+  "project": "jwt-pizza-service",
+  "node": "24.21.0",
+  "npm": "11.19.0",
+  "lockfileVersion": 3,
+  "lockfileSha256": "6004975dcdbfc0f6092f17fad05d67f89344092e9e4180b3c65fa552a560b9f1",
+  "scripts": {
+    "start": "cd src && node index.js",
+    "test": "jest",
+    "lint": "eslint ."
+  },
+  "directDependencies": {
+    "bcrypt": {
+      "group": "dependencies",
+      "requested": "^6.0.0",
+      "locked": "6.0.0",
+      "observedInstalled": "6.0.0",
+      "nodeEngine": ">= 18"
+    },
+    "express": {
+      "group": "dependencies",
+      "requested": "^4.19.2",
+      "locked": "4.22.2",
+      "observedInstalled": "4.22.2",
+      "nodeEngine": ">= 0.10.0"
+    },
+    "jsonwebtoken": {
+      "group": "dependencies",
+      "requested": "^9.0.2",
+      "locked": "9.0.2",
+      "observedInstalled": "9.0.2",
+      "nodeEngine": ">=12"
+    },
+    "mysql2": {
+      "group": "dependencies",
+      "requested": "^3.9.7",
+      "locked": "3.24.4",
+      "observedInstalled": "3.24.4",
+      "nodeEngine": ">= 8.0"
+    },
+    "@eslint/js": {
+      "group": "devDependencies",
+      "requested": "^10.0.1",
+      "locked": "10.0.1",
+      "observedInstalled": "10.0.1",
+      "nodeEngine": "^20.19.0 || ^22.13.0 || >=24"
+    },
+    "eslint": {
+      "group": "devDependencies",
+      "requested": "^10.11.0",
+      "locked": "10.11.0",
+      "observedInstalled": "10.11.0",
+      "nodeEngine": "^20.19.0 || ^22.13.0 || >=24"
+    },
+    "globals": {
+      "group": "devDependencies",
+      "requested": "^17.12.0",
+      "locked": "17.12.0",
+      "observedInstalled": "17.12.0",
+      "nodeEngine": ">=18"
+    },
+    "jest": {
+      "group": "devDependencies",
+      "requested": "^30.5.2",
+      "locked": "30.5.2",
+      "observedInstalled": "30.5.2",
+      "nodeEngine": "^18.14.0 || ^20.0.0 || ^22.0.0 || >=24.0.0"
+    },
+    "supertest": {
+      "group": "devDependencies",
+      "requested": "^7.3.0",
+      "locked": "7.3.0",
+      "observedInstalled": "7.3.0",
+      "nodeEngine": ">=14.18.0"
+    }
+  },
+  "gitCommit": "2632843265fc05dffd7cf5dbb134e64cbd390411",
+  "gitBranch": "main",
+  "cloudFormationParameterDefaults": {
+    "ServiceName": "jwt-pizza-service",
+    "CertificateArn": "arn:aws:acm:us-east-1:815283997161:certificate/ced41162-9216-4da3-ad7b-54680ba86b60",
+    "VpcID": "vpc-05ad817c1b58b3652",
+    "SubnetIDs": "subnet-06e286dc2333f9b57,subnet-02ac53d8f0ff1fb3c,subnet-03a5cafddf327a016,subnet-02a791b140a591f97,subnet-03d1798357dbbcc65,subnet-05ad060a7e7ab033a",
+    "SecurityGroupIDs": "sg-0ae9f91fa84e02a23"
+  },
+  "observedNpmInstallConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "legacy-peer-deps": false,
+    "strict-peer-deps": false,
+    "install-links": false,
+    "ignore-scripts": false,
+    "omit": [],
+    "include": [],
+    "engine-strict": false,
+    "package-lock": true
+  }
+}
