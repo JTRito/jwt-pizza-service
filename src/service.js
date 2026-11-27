@@ -5,8 +5,10 @@ const franchiseRouter = require('./routes/franchiseRouter.js');
 const userRouter = require('./routes/userRouter.js');
 const version = require('./version.json');
 const config = require('./config.js');
+const metrics = require('./metrics.js');
 
 const app = express();
+app.use(metrics.requestTracker);
 app.use(express.json());
 app.use(setAuthUser);
 app.use((req, res, next) => {
@@ -18,13 +20,14 @@ app.use((req, res, next) => {
 });
 
 const apiRouter = express.Router();
+apiRouter.use(metrics.requestTracker);
 app.use('/api', apiRouter);
 apiRouter.use('/auth', authRouter);
 apiRouter.use('/user', userRouter);
 apiRouter.use('/order', orderRouter);
 apiRouter.use('/franchise', franchiseRouter);
 
-apiRouter.use('/docs', (req, res) => {
+apiRouter.use('/docs', metrics.requestTracker, (req, res) => {
   res.json({
     version: version.version,
     endpoints: [...authRouter.docs, ...userRouter.docs, ...orderRouter.docs, ...franchiseRouter.docs],

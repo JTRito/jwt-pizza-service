@@ -2,8 +2,10 @@ const express = require('express');
 const { asyncHandler } = require('../endpointHelper.js');
 const { DB, Role } = require('../database/database.js');
 const { authRouter, setAuth } = require('./authRouter.js');
+const metrics = require('../metrics.js');
 
 const userRouter = express.Router();
+userRouter.use(metrics.requestTracker);
 
 userRouter.docs = [
   {
@@ -45,6 +47,7 @@ userRouter.docs = [
 // getUser
 userRouter.get(
   '/me',
+  metrics.userTracker('get'),
   authRouter.authenticateToken,
   asyncHandler(async (req, res) => {
     res.json(req.user);
@@ -54,6 +57,7 @@ userRouter.get(
 // updateUser
 userRouter.put(
   '/:userId',
+  metrics.userTracker('update'),
   authRouter.authenticateToken,
   asyncHandler(async (req, res) => {
     const { name, email, password } = req.body;
@@ -72,6 +76,7 @@ userRouter.put(
 // deleteUser
 userRouter.delete(
   '/:userId',
+  metrics.userTracker('delete'),
   authRouter.authenticateToken,
   asyncHandler(async (req, res) => {
     if (!req.user.isRole(Role.Admin)) {
@@ -91,6 +96,7 @@ userRouter.delete(
 // listUsers
 userRouter.get(
   '/',
+  metrics.userTracker('list'),
   authRouter.authenticateToken,
   asyncHandler(async (req, res) => {
     const [users, more] = await DB.getUsers(req.query.page, req.query.limit);

@@ -3,8 +3,10 @@ const jwt = require('jsonwebtoken');
 const config = require('../config.js');
 const { asyncHandler } = require('../endpointHelper.js');
 const { DB, Role } = require('../database/database.js');
+const metrics = require('../metrics.js');
 
 const authRouter = express.Router();
+authRouter.use(metrics.requestTracker);
 
 authRouter.docs = [
   {
@@ -58,6 +60,8 @@ authRouter.authenticateToken = (req, res, next) => {
 // register
 authRouter.post(
   '/',
+  metrics.authTracker('register'),
+  metrics.userTracker('create'),
   asyncHandler(async (req, res) => {
     const { name, email, password } = req.body;
     if (!name || !email || !password) {
@@ -72,6 +76,7 @@ authRouter.post(
 // login
 authRouter.put(
   '/',
+  metrics.authTracker('login'),
   asyncHandler(async (req, res) => {
     const { email, password } = req.body;
     const user = await DB.getUser(email, password);
@@ -83,6 +88,7 @@ authRouter.put(
 // logout
 authRouter.delete(
   '/',
+  metrics.authTracker('logout'),
   authRouter.authenticateToken,
   asyncHandler(async (req, res) => {
     await clearAuth(req);
