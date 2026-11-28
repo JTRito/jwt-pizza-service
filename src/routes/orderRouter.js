@@ -4,6 +4,7 @@ const { Role, DB } = require('../database/database.js');
 const { authRouter } = require('./authRouter.js');
 const { asyncHandler, StatusCodeError } = require('../endpointHelper.js');
 const metrics = require('../metrics.js');
+const logger = require('../logger.js');
 
 const orderRouter = express.Router();
 orderRouter.use(metrics.requestTracker);
@@ -85,13 +86,16 @@ orderRouter.post(
     let success = false;
     let price = 0;
     let latency;
+    let factoryRequestBody;
     try {
+      factoryRequestBody = { diner: { id: req.user.id, name: req.user.name, email: req.user.email }, order };
       const r = await fetch(`${config.factory.url}/api/order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', authorization: `Bearer ${config.factory.apiKey}` },
-        body: JSON.stringify({ diner: { id: req.user.id, name: req.user.name, email: req.user.email }, order }),
+        body: JSON.stringify(factoryRequestBody),
       });
       const j = await r.json();
+      logger.logFactoryRequest(factoryRequestBody, j, r.status);
       latency = (performance.now() - start) / 1000;
       if (r.ok) {
         price = order.items.reduce((total, item) => total + Number(item.price), 0);
@@ -100,6 +104,9 @@ orderRouter.post(
       } else {
         res.status(500).send({ message: 'Failed to fulfill order at factory', followLinkToEndChaos: j.reportUrl });
       }
+    } catch (error) {
+      logger.logFactoryRequest(factoryRequestBody, { error: error.message }, 0);
+      throw error;
     } finally {
       metrics.pizzaPurchase(success, latency ?? (performance.now() - start) / 1000, price, success ? order.items.length : 0);
     }
