@@ -2,8 +2,16 @@ const os = require('os');
 // CI puts metrics in src/config.js; local development keeps metrics under the
 // metrics key in the service root config.js, alongside logging configuration.
 const serviceConfig = require('./config.js');
-const rootConfig = require('../config.js');
-const config = serviceConfig.metrics || rootConfig.metrics || rootConfig;
+let config = serviceConfig.metrics;
+if (!config) {
+  try {
+    const rootConfig = require('../config.js');
+    config = rootConfig.metrics || rootConfig;
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+    config = {};
+  }
+}
 
 const startTimeUnixNano = (BigInt(Date.now()) * 1000000n).toString();
 const requests = new Map();
