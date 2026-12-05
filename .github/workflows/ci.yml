@@ -52,7 +52,7 @@ jobs:
               source: 'jwt-pizza-service',
               endpointUrl: '${{ secrets.METRICS_ENDPOINT_URL }}',
               apiKey: '${{ secrets.METRICS_API_KEY }}',
-              accountId: '${{ secrets.METRICS_API_KEY }}',
+              accountId: '${{ secrets.METRICS_ACCOUNT_ID }}',
             },
             logging:    {
               source: 'jwt-pizza-service',
