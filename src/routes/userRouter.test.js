@@ -1,5 +1,6 @@
 const request = require('supertest');
 const app = require('../service');
+const { DB, Role } = require('../database/database.js');
 
 
 test('list users unauthorized', async () => {
@@ -8,7 +9,7 @@ test('list users unauthorized', async () => {
 });
 
 test('list users', async () => {
-  const [user, userToken] = await registerUser(request(app));
+  const [user, userToken] = await registerAdmin(request(app));
   const pageSize = 10;
   let page = 0;
   let more = true;
@@ -37,6 +38,18 @@ test('list users', async () => {
   });
 });
 
+async function registerAdmin(service) {
+  const testUser = {
+    name: 'pizza admin',
+    email: `${randomName()}@test.com`,
+    password: 'a',
+  };
+  await DB.addUser({ ...testUser, roles: [{ role: Role.Admin }] });
+  const loginRes = await service.put('/api/auth').send({ email: testUser.email, password: testUser.password });
+  return [loginRes.body.user, loginRes.body.token];
+}
+
+// eslint-disable-next-line no-unused-vars -- Kept for tests that register a diner.
 async function registerUser(service) {
   const testUser = {
     name: 'pizza diner',
